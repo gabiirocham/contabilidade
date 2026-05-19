@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOTVS S.A. · Análise Contábil 2021–2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#00AEEF; --blue-dim:rgba(0,174,239,0.12); --blue-glow:rgba(0,174,239,0.35);
+  --green:#00e5a0; --amber:#FEAC0E; --red:#ff4d6d;
+  --dark:#080c10; --panel:rgba(10,18,28,0.9); --border:rgba(0,174,239,0.18);
+  --gray:#7a8fa8; --light:#c8d6e8; --white:#fff;
+  --fd:'Rajdhani',sans-serif; --fm:'IBM Plex Mono',monospace; --fb:'IBM Plex Sans',sans-serif;
+  --nav:56px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--dark);color:var(--white);font-family:var(--fb);cursor:none;}
+
+/* CURSOR */
+#cur{position:fixed;width:8px;height:8px;background:var(--blue);border-radius:50%;pointer-events:none;z-index:9999;mix-blend-mode:screen;transform:translate(-50%,-50%);}
+#cur2{position:fixed;width:32px;height:32px;border:1px solid var(--blue);border-radius:50%;pointer-events:none;z-index:9998;opacity:.4;transform:translate(-50%,-50%);transition:left .12s,top .12s;}
+
+/* GRID BG */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,174,239,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,174,239,.025) 1px,transparent 1px);
+  background-size:56px 56px;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(0,174,239,.05) 0%,transparent 70%);}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:100;
+  display:flex;align-items:center;justify-content:space-between;padding:0 32px;
+  background:rgba(8,12,16,.95);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);}
+.nav-logo{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-logo svg{width:28px;height:28px;}
+.nav-brand{font-family:var(--fd);font-size:20px;font-weight:700;letter-spacing:.08em;}
+.nav-brand span{color:var(--blue);}
+.nav-tabs{display:flex;gap:2px;align-items:center;}
+.nav-tab{font-family:var(--fm);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gray);padding:5px 12px;border:1px solid transparent;border-radius:3px;
+  cursor:pointer;transition:all .2s;background:none;white-space:nowrap;}
+.nav-tab:hover,.nav-tab.active{color:var(--blue);border-color:var(--border);background:var(--blue-dim);}
+.nav-right{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.nav-ticker{font-family:var(--fm);font-size:10px;color:var(--blue);border:1px solid var(--border);
+  padding:4px 10px;border-radius:3px;background:var(--blue-dim);white-space:nowrap;}
+.nav-arrows{display:flex;gap:4px;}
+.nav-arr{background:none;border:1px solid var(--border);color:var(--gray);width:28px;height:28px;
+  border-radius:3px;cursor:pointer;font-size:14px;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.nav-arr:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-dim);}
+
+/* SLIDE CONTAINER */
+#slides{position:fixed;top:var(--nav);left:0;right:0;bottom:0;overflow:hidden;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease;transform:translateY(20px);}
+.slide.active{opacity:1;pointer-events:all;transform:translateY(0);}
+.slide.exit{opacity:0;transform:translateY(-20px);}
+
+/* SLIDE INNER — scrollable if needed but designed to fit */
+.slide-inner{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:20px 32px 16px;}
+
+/* SLIDE HEADER */
+.sh{display:flex;align-items:baseline;gap:16px;margin-bottom:14px;flex-shrink:0;}
+.sh-num{font-family:var(--fd);font-size:48px;font-weight:700;color:transparent;
+  -webkit-text-stroke:1px rgba(0,174,239,.2);line-height:1;flex-shrink:0;}
+.sh-tag{font-family:var(--fm);font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--blue);margin-bottom:4px;}
+.sh-title{font-family:var(--fd);font-size:clamp(22px,2.8vw,34px);font-weight:700;line-height:1.05;}
+.sh-desc{font-size:12px;color:var(--gray);line-height:1.5;max-width:560px;margin-top:4px;}
+
+/* CONTENT AREA */
+.content{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;}
+.row{display:flex;gap:12px;flex:1;min-height:0;}
+.col{display:flex;flex-direction:column;gap:12px;flex:1;min-width:0;}
+
+/* PANELS */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;
+  padding:14px 16px;position:relative;overflow:hidden;flex-shrink:0;}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,var(--blue),transparent);}
+.panel.grow{flex:1;min-height:0;display:flex;flex-direction:column;}
+.panel-label{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gray);margin-bottom:6px;}
+.panel-val{font-family:var(--fd);font-size:36px;font-weight:700;color:var(--blue);line-height:1;}
+.panel-sub{font-size:11px;color:var(--gray);margin-top:4px;line-height:1.4;}
+
+/* CHART PANEL */
+.chart-panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;
+  padding:14px 16px;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;position:relative;}
+.chart-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,var(--blue),transparent);}
+.ct{font-family:var(--fd);font-size:14px;font-weight:600;line-height:1;}
+.cs{font-family:var(--fm);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-top:2px;margin-bottom:10px;}
+.chart-panel canvas{flex:1;min-height:0;width:100%!important;}
+
+/* KPI STRIP */
+.kpi-strip{display:flex;gap:10px;flex-shrink:0;}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:12px 14px;flex:1;min-width:0;position:relative;overflow:hidden;transition:border-color .25s;}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(to right,transparent,var(--blue),transparent);transform:scaleX(0);transition:transform .3s;}
+.kpi:hover{border-color:var(--blue);}
+.kpi:hover::after{transform:scaleX(1);}
+.kpi-label{font-family:var(--fm);font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--gray);margin-bottom:4px;}
+.kpi-val{font-family:var(--fd);font-size:clamp(20px,2.5vw,28px);font-weight:700;line-height:1;}
+.kpi-sub{font-family:var(--fm);font-size:9px;color:var(--gray);margin-top:3px;}
+.kpi-chg{font-family:var(--fm);font-size:9px;margin-top:5px;}
+.up{color:var(--green);}.dn{color:var(--amber);}
+
+/* TABLE */
+.dtable{width:100%;border-collapse:collapse;font-family:var(--fm);font-size:11px;}
+.dtable th{text-align:right;padding:7px 10px;font-size:8px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--blue);border-bottom:1px solid var(--border);font-weight:400;}
+.dtable th:first-child{text-align:left;}
+.dtable td{text-align:right;padding:7px 10px;color:var(--light);border-bottom:1px solid rgba(0,174,239,.05);font-size:10px;}
+.dtable td:first-child{text-align:left;color:var(--gray);font-size:9px;letter-spacing:.06em;}
+.dtable tr:hover td{background:rgba(0,174,239,.04);}
+.dtable .sect td{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);
+  padding:8px 10px;background:rgba(0,174,239,.06);}
+.hi{color:var(--blue)!important;}
+.hi-g{color:var(--green)!important;}
+
+/* PROGRESS */
+.prow{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.plbl{font-family:var(--fm);font-size:9px;color:var(--gray);width:36px;flex-shrink:0;}
+.pbar{flex:1;height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;}
+.pfill{height:100%;border-radius:3px;background:linear-gradient(to right,var(--blue),rgba(0,174,239,.4));width:0;transition:width 1.4s cubic-bezier(.16,1,.3,1);}
+.pval{font-family:var(--fm);font-size:10px;color:var(--blue);width:46px;text-align:right;}
+
+/* INSIGHT */
+.insight{background:linear-gradient(135deg,rgba(0,174,239,.07),rgba(0,174,239,.02));
+  border:1px solid rgba(0,174,239,.22);border-left:2px solid var(--blue);
+  border-radius:0 5px 5px 0;padding:10px 14px;flex-shrink:0;}
+.insight-lbl{font-family:var(--fm);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);margin-bottom:4px;}
+.insight p{font-size:11px;font-weight:300;line-height:1.55;color:var(--light);}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;font-family:var(--fm);font-size:9px;padding:3px 8px;border-radius:3px;margin:2px;}
+.b-up{background:rgba(0,229,160,.1);color:var(--green);border:1px solid rgba(0,229,160,.22);}
+.b-dn{background:rgba(254,172,14,.1);color:var(--amber);border:1px solid rgba(254,172,14,.22);}
+.b-n{background:var(--blue-dim);color:var(--blue);border:1px solid var(--border);}
+
+/* LIVE DOT */
+.ldot{display:inline-block;width:5px;height:5px;background:var(--green);border-radius:50%;margin-right:5px;animation:pulse 2s infinite;}
+
+/* TIMELINE COLS */
+.tcols{display:flex;gap:0;border:1px solid var(--border);border-radius:6px;overflow:hidden;flex:1;}
+.tcol{flex:1;border-right:1px solid var(--border);transition:background .2s;}
+.tcol:last-child{border-right:none;}
+.tcol:hover{background:rgba(0,174,239,.04);}
+.tyear{background:rgba(0,174,239,.1);padding:8px 6px;text-align:center;font-family:var(--fd);font-size:18px;font-weight:700;color:var(--blue);border-bottom:1px solid var(--border);}
+.titem{padding:8px 10px;border-bottom:1px solid rgba(0,174,239,.05);}
+.titem:last-child{border-bottom:none;}
+.tlbl{font-family:var(--fm);font-size:7px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);margin-bottom:2px;}
+.tval{font-family:var(--fd);font-size:16px;font-weight:600;}
+
+/* COMPARE ROW */
+.crow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,174,239,.07);}
+.crow:last-child{border-bottom:none;}
+.cicon{width:30px;height:30px;border-radius:5px;background:var(--blue-dim);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.cname{font-size:13px;color:var(--light);flex:1;}
+.csub{font-size:10px;color:var(--gray);}
+.cval{font-family:var(--fd);font-size:22px;font-weight:600;width:80px;text-align:right;}
+
+/* PAGINATION */
+#pager{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:101;
+  display:flex;gap:6px;align-items:center;}
+.pdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer;transition:all .3s;}
+.pdot.active{background:var(--blue);width:20px;border-radius:3px;}
+.pdot:hover{background:rgba(0,174,239,.5);}
+
+/* SLIDE COUNTER */
+#counter{position:fixed;bottom:16px;right:32px;z-index:101;
+  font-family:var(--fm);font-size:10px;color:var(--gray);letter-spacing:.12em;}
+
+/* HERO SPECIFIC */
+.hero-num{font-family:var(--fd);font-size:clamp(80px,12vw,140px);font-weight:700;line-height:.9;
+  color:transparent;-webkit-text-stroke:1px rgba(0,174,239,.2);}
+.hero-title{font-family:var(--fd);font-size:clamp(52px,7vw,88px);font-weight:700;line-height:.95;margin-bottom:10px;}
+.hero-tick{display:inline-block;font-size:.38em;font-weight:400;color:var(--blue);
+  border:1.5px solid var(--blue);padding:3px 10px;border-radius:3px;
+  vertical-align:middle;margin-left:12px;font-family:var(--fm);letter-spacing:.1em;background:var(--blue-dim);}
+
+/* SCROLL HINT */
+.scroll-hint{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:auto;padding-bottom:4px;}
+.scroll-hint span{font-family:var(--fm);font-size:8px;letter-spacing:.2em;color:var(--gray);text-transform:uppercase;}
+.sline{width:1px;height:36px;background:linear-gradient(to bottom,var(--blue),transparent);}
+
+/* CONCLUSION WRAP */
+.conc{background:linear-gradient(135deg,rgba(0,174,239,.06),rgba(0,174,239,.01));
+  border:1px solid rgba(0,174,239,.2);border-radius:8px;padding:20px 24px;flex:1;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;}
+.conc::before{content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,174,239,.06),transparent 70%);pointer-events:none;}
+
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.slide.active .sh{animation:fadeUp .5s .05s both;}
+.slide.active .content{animation:fadeUp .5s .15s both;}
+
+/* scrollbar inside panels */
+.scroll-y{overflow-y:auto;}
+.scroll-y::-webkit-scrollbar{width:3px;}
+.scroll-y::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 36 36" fill="none">
+      <rect width="36" height="36" rx="7" fill="#00AEEF"/>
+      <path d="M7 12h22M7 18h14M7 24h18" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <div class="nav-brand">TOT<span>VS</span></div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+  <div class="nav-right">
+    <div class="nav-ticker"><span class="ldot"></span>TOTS3 · B3</div>
+    <div class="nav-arrows">
+      <button class="nav-arr" id="btnPrev">&#8592;</button>
+      <button class="nav-arr" id="btnNext">&#8594;</button>
+    </div>
+  </div>
+</nav>
+
+<!-- SLIDES -->
+<div id="slides">
+
+<!-- ═══════════════ SLIDE 0: HERO ═══════════════ -->
+<div class="slide active" data-label="Início">
+  <div class="slide-inner">
+    <div class="content" style="justify-content:center;align-items:center;text-align:center;gap:20px;">
+      <div>
+        <div style="font-family:var(--fm);font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--blue);margin-bottom:16px;">
+          Análise das Demonstrações Contábeis · Estudo de Caso
+        </div>
+        <h1 class="hero-title">
+          TOTVS S.A.<span class="hero-tick">TOTS3</span>
+        </h1>
+        <div style="font-size:13px;font-weight:300;color:var(--gray);line-height:1.7;max-width:520px;margin:0 auto 20px;">
+          Liquidez · Endividamento · Lucratividade · Rentabilidade · Atividade<br>
+          <em>Gabriela Castro · João Pedro Junho · Letícia Medeiros · Lucas Galupo</em>
+        </div>
+        <div style="font-family:var(--fd);font-size:clamp(36px,6vw,72px);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(0,174,239,.25);letter-spacing:.04em;">
+          2021 — 2025
+        </div>
+      </div>
+      <!-- 5 summary cards -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:900px;">
+        <div class="kpi" style="min-width:140px;flex:1;text-align:center;">
+          <div class="kpi-label">Receita Líquida 2025</div>
+          <div class="kpi-val" style="color:var(--blue);">R$5,77B</div>
+          <div class="kpi-chg up">▲ +77% vs 2021</div>
+        </div>
+        <div class="kpi" style="min-width:140px;flex:1;text-align:center;">
+          <div class="kpi-label">Margem Bruta 2025</div>
+          <div class="kpi-val" style="color:var(--green);">70,26%</div>
+          <div class="kpi-chg up">▲ Estável ~70%</div>
+        </div>
+        <div class="kpi" style="min-width:140px;flex:1;text-align:center;">
+          <div class="kpi-label">ROE 2025</div>
+          <div class="kpi-val" style="color:var(--green);">16,91%</div>
+          <div class="kpi-chg up">▲ +103% vs 2021</div>
+        </div>
+        <div class="kpi" style="min-width:140px;flex:1;text-align:center;">
+          <div class="kpi-label">ROA 2025</div>
+          <div class="kpi-val" style="color:var(--blue);">9,74%</div>
+          <div class="kpi-chg up">▲ +159% vs 2021</div>
+        </div>
+        <div class="kpi" style="min-width:140px;flex:1;text-align:center;">
+          <div class="kpi-label">Liq. Corrente 2025</div>
+          <div class="kpi-val" style="color:var(--blue);">1,96</div>
+          <div class="kpi-chg up">▲ Sempre &gt; 1,65</div>
+        </div>
+      </div>
+      <div class="scroll-hint">
+        <span>← → navegar · teclas de seta</span>
+        <div class="sline"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 1: QUADRO RESUMO ═══════════════ -->
+<div class="slide" data-label="Resumo">
+  <div class="slide-inner">
+    <div class="sh">
+      <div class="sh-num">00</div>
+      <div>
+        <div class="sh-tag">Quadro-Resumo</div>
+        <div class="sh-title">Todos os Indicadores 2021–2025</div>
+        <div class="sh-desc">Demonstrações Financeiras Consolidadas TOTVS S.A. — valores em R$ mil</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="panel grow scroll-y" style="padding:0;">
+        <table class="dtable" style="margin:0;">
+          <thead><tr>
+            <th>Indicador</th><th>Unid.</th>
+            <th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th>
+          </tr></thead>
+          <tbody>
+            <tr class="sect"><td colspan="7">I · LIQUIDEZ</td></tr>
+            <tr><td>Liquidez Corrente</td><td>índice</td><td>1,65</td><td>1,87</td><td>2,90</td><td>2,42</td><td class="hi">1,96</td></tr>
+            <tr><td>Liquidez Seca</td><td>índice</td><td>1,65</td><td>1,87</td><td>2,90</td><td>2,42</td><td class="hi">1,96</td></tr>
+            <tr><td>Liquidez Geral</td><td>índice</td><td>1,09</td><td>1,11</td><td>1,16</td><td>1,00</td><td class="hi">1,17</td></tr>
+            <tr><td>Liquidez Imediata</td><td>índice</td><td>0,86</td><td>0,82</td><td>2,32</td><td>1,70</td><td class="hi">0,90</td></tr>
+            <tr class="sect"><td colspan="7">II · ENDIVIDAMENTO</td></tr>
+            <tr><td>Composição Endividamento</td><td>%</td><td>60,81</td><td>55,32</td><td>35,34</td><td>32,28</td><td class="hi">49,35</td></tr>
+            <tr><td>Endividamento Geral</td><td>%</td><td>54,89</td><td>56,81</td><td>43,22</td><td>41,55</td><td class="hi">42,41</td></tr>
+            <tr><td>Imobilização do PL</td><td>%</td><td>89,04</td><td>85,56</td><td>87,94</td><td>99,90</td><td class="hi">87,23</td></tr>
+            <tr><td>Participação Cap. Terceiros</td><td>índice</td><td>1,22</td><td>1,32</td><td>0,76</td><td>0,71</td><td class="hi">0,74</td></tr>
+            <tr class="sect"><td colspan="7">III · LUCRATIVIDADE</td></tr>
+            <tr><td>Margem Bruta</td><td>%</td><td>68,31</td><td>69,81</td><td>69,73</td><td>69,48</td><td class="hi-g">70,26</td></tr>
+            <tr><td>Margem Operacional</td><td>%</td><td>15,74</td><td>16,91</td><td>15,51</td><td>16,82</td><td class="hi-g">19,25</td></tr>
+            <tr><td>Margem Líquida</td><td>%</td><td>11,48</td><td>13,80</td><td>17,00</td><td>14,08</td><td class="hi-g">15,95</td></tr>
+            <tr class="sect"><td colspan="7">IV · RENTABILIDADE</td></tr>
+            <tr><td>ROA – Retorno sobre Ativo</td><td>%</td><td>3,76</td><td>4,93</td><td>8,66</td><td>8,62</td><td class="hi-g">9,74</td></tr>
+            <tr><td>ROE – Retorno sobre PL</td><td>%</td><td>8,34</td><td>11,41</td><td>15,25</td><td>14,75</td><td class="hi-g">16,91</td></tr>
+            <tr class="sect"><td colspan="7">V · ATIVIDADE</td></tr>
+            <tr><td>Prazo Médio Recebimento*</td><td>dias</td><td style="color:var(--amber)">219*</td><td>45</td><td>43</td><td>39</td><td class="hi">40</td></tr>
+            <tr><td>Prazo Médio Pagamento</td><td>dias</td><td>39</td><td>40</td><td>41</td><td>48</td><td class="hi">46</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-family:var(--fm);font-size:9px;color:var(--gray);flex-shrink:0;">
+        * PMR 2021 distorcido pelos recebíveis da Dimensão Techfin (operação de crédito), segregados a partir de 2022.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 2: LIQUIDEZ OVERVIEW ═══════════════ -->
+<div class="slide" data-label="Liquidez">
+  <div class="slide-inner">
+    <div class="sh">
+      <div class="sh-num">01</div>
+      <div>
+        <div class="sh-tag">Índices de Liquidez</div>
+        <div class="sh-title">Capacidade de Pagamento</div>
+        <div class="sh-desc">LC e LS idênticas (sem estoques) · Sempre acima de 1,65 · LG &gt; 1,00 em todos os anos</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="kpi-strip" style="flex-shrink:0;">
+        <div class="kpi"><div class="kpi-label">LC / LS 2025</div><div class="kpi-val" style="color:var(--blue)">1,96</div><div class="kpi-sub">AC R$3,87B · PC R$1,97B</div><div class="kpi-chg up">▲ Pico 2,90 em 2023</div></div>
+        <div class="kpi"><div class="kpi-label">Liquidez Geral 2025</div><div class="kpi-val" style="color:var(--green)">1,17</div><div class="kpi-sub">Cobre 100% passivo exigível</div><div class="kpi-chg up">▲ &gt; 1,00 em todos os anos</div></div>
+        <div class="kpi"><div class="kpi-label">Liquidez Imediata 2025</div><div class="kpi-val" style="color:var(--amber)">0,90</div><div class="kpi-sub">Caixa R$1,78B</div><div class="kpi-chg dn">Pico 2,32 em 2023 (Techfin)</div></div>
+        <div class="kpi"><div class="kpi-label">Estoques</div><div class="kpi-val" style="color:var(--gray);font-size:22px">R$0</div><div class="kpi-sub">Empresa de software/SaaS</div><div class="kpi-chg up">LC = LS em todos os anos</div></div>
+      </div>
+      <div class="row">
+        <div class="chart-panel">
+          <div class="ct">Liquidez Corrente & Imediata</div>
+          <div class="cs">Evolução 2021–2025</div>
+          <canvas id="c-lc"></canvas>
+        </div>
+        <div class="chart-panel">
+          <div class="ct">Liquidez Geral</div>
+          <div class="cs">Cobertura do Passivo Total</div>
+          <canvas id="c-lg"></canvas>
+        </div>
+      </div>
+      <div class="insight" style="flex-shrink:0;">
+        <div class="insight-lbl">▸ Análise consolidada</div>
+        <p>A TOTVS manteve posição de liquidez consistentemente saudável. O pico em 2023 (LC=2,90, LI=2,32) reflete o forte caixa após a reorganização da Dimensão Techfin. Por ser empresa de software sem estoques físicos, LC e LS são idênticas — estrutura financeira de curto prazo bastante robusta.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 3: LIQUIDEZ DETALHE ═══════════════ -->
+<div class="slide" data-label="Liquidez II">
+  <div class="slide-inner">
+    <div class="sh">
+      <div class="sh-num">01</div>
+      <div>
+        <div class="sh-tag">Liquidez · Detalhe</div>
+        <div class="sh-title">Ativo vs. Passivo Circulante</div>
+        <div class="sh-desc">Comparativo dos componentes que formam a Liquidez Corrente em R$ bilhões</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="row">
+        <div class="chart-panel" style="flex:2;">
+          <div class="ct">Ativo Circulante vs. Passivo Circulante · R$ bilhões</div>
+          <div class="cs">Folga que sustenta o índice &gt; 1,00</div>
+          <canvas id="c-acpc"></canvas>
+        </div>
+        <div class="col" style="flex:1;">
+          <div class="panel grow">
+            <div class="panel-label">Evolução · Liquidez Corrente</div>
+            <div style="margin-top:10px;">
+              <div class="prow"><div class="plbl">2021</div><div class="pbar"><div class="pfill" data-w="56.9"></div></div><div class="pval">1,65</div></div>
+              <div class="prow"><div class="plbl">2022</div><div class="pbar"><div class="pfill" data-w="64.5"></div></div><div class="pval">1,87</div></div>
+              <div class="prow"><div class="plbl" style="color:var(--blue)">2023</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--green),rgba(0,229,160,.4))" data-w="100"></div></div><div class="pval" style="color:var(--green)">2,90</div></div>
+              <div class="prow"><div class="plbl">2024</div><div class="pbar"><div class="pfill" data-w="83.4"></div></div><div class="pval">2,42</div></div>
+              <div class="prow"><div class="plbl">2025</div><div class="pbar"><div class="pfill" data-w="67.6"></div></div><div class="pval">1,96</div></div>
+            </div>
+          </div>
+          <div class="panel grow">
+            <div class="panel-label">Timeline · 4 Liquidez</div>
+            <div style="margin-top:8px;font-family:var(--fm);font-size:10px;">
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:9px;">
+                <div style="color:var(--gray)">Ano</div><div style="color:var(--blue);text-align:right">LC/LS</div><div style="color:var(--amber);text-align:right">LI</div>
+                <div>2021</div><div style="text-align:right">1,65</div><div style="text-align:right;color:var(--amber)">0,86</div>
+                <div>2022</div><div style="text-align:right">1,87</div><div style="text-align:right;color:var(--amber)">0,82</div>
+                <div style="color:var(--blue)">2023</div><div style="text-align:right;color:var(--green)">2,90</div><div style="text-align:right;color:var(--green)">2,32</div>
+                <div>2024</div><div style="text-align:right">2,42</div><div style="text-align:right">1,70</div>
+                <div>2025</div><div style="text-align:right">1,96</div><div style="text-align:right">0,90</div>
+              </div>
+              <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+                <div style="color:var(--gray);font-size:9px;margin-bottom:4px;">Liquidez Geral</div>
+                <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:2px;text-align:center;">
+                  <div><div style="color:var(--gray);font-size:8px;">2021</div><div>1,09</div></div>
+                  <div><div style="color:var(--gray);font-size:8px;">2022</div><div>1,11</div></div>
+                  <div><div style="color:var(--gray);font-size:8px;">2023</div><div style="color:var(--green)">1,16</div></div>
+                  <div><div style="color:var(--gray);font-size:8px;">2024</div><div style="color:var(--amber)">1,00</div></div>
+                  <div><div style="color:var(--gray);font-size:8px;">2025</div><div style="color:var(--blue)">1,17</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 4: ENDIVIDAMENTO ═══════════════ -->
+<div class="slide" data-label="Endividamento">
+  <div class="slide-inner">
+    <div class="sh">
+      <div class="sh-num">02</div>
+      <div>
+        <div class="sh-tag">Índices de Endividamento</div>
+        <div class="sh-title">Estrutura de Capital</div>
+        <div class="sh-desc">EG: 56,81% → 42,41% · PCT: 1,32 → 0,74 · Virada estrutural em 2023</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="kpi-strip" style="flex-shrink:0;">
+        <div class="kpi"><div class="kpi-label">Endividamento Geral 2025</div><div class="kpi-val" style="color:var(--blue)">42,41%</div><div class="kpi-sub">57,6% do Ativo = Capital Próprio</div><div class="kpi-chg up">▲ Queda de 56,81% (2022)</div></div>
+        <div class="kpi"><div class="kpi-label">Participação Cap. Terceiros</div><div class="kpi-val" style="color:var(--green)">0,74</div><div class="kpi-sub">2021–22: acima de 1,00</div><div class="kpi-chg up">▲ Fortalecimento do PL</div></div>
+        <div class="kpi"><div class="kpi-label">Composição (curto prazo)</div><div class="kpi-val" style="color:var(--amber)">49,35%</div><div class="kpi-sub">Melhor: 32,28% em 2024</div><div class="kpi-chg dn">↑ Reclassificação 2025</div></div>
+        <div class="kpi"><div class="kpi-label">Imobilização do PL 2025</div><div class="kpi-val" style="color:var(--amber)">87,23%</div><div class="kpi-sub">Pico: 99,90% em 2024</div><div class="kpi-chg dn">Típico de tech c/ goodwill</div></div>
+      </div>
+      <div class="row">
+        <div class="chart-panel">
+          <div class="ct">Endividamento Geral & Composição %</div>
+          <div class="cs">Capital de Terceiros sobre Ativo Total</div>
+          <canvas id="c-eg"></canvas>
+        </div>
+        <div class="chart-panel">
+          <div class="ct">Participação de Capital de Terceiros</div>
+          <div class="cs">CT ÷ PL — abaixo de 1,00 a partir de 2023</div>
+          <canvas id="c-pct"></canvas>
+        </div>
+      </div>
+      <div class="insight" style="flex-shrink:0;">
+        <div class="insight-lbl">▸ Virada estrutural em 2023</div>
+        <p>A saída dos passivos da Dimensão Techfin marcou uma mudança significativa: o capital de terceiros passou de superior ao capital próprio (PCT 1,32 em 2022) para representar apenas ~74% dele (PCT 0,74 em 2025). Mais de 57% do Ativo hoje é financiado por recursos próprios.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 5: ENDIVIDAMENTO DETALHE ═══════════════ -->
+<div class="slide" data-label="Endividamento II">
+  <div class="slide-inner">
+    <div class="sh">
+      <div class="sh-num">02</div>
+      <div>
+        <div class="sh-tag">Endividamento · Detalhe</div>
+        <div class="sh-title">Composição & Imobilização do PL</div>
+        <div class="sh-desc">Perfil de dívida no curto prazo e comprometimento do capital próprio em ativos não circulantes</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="row">
+        <div class="col" style="flex:1;">
+          <div class="panel grow">
+            <div class="panel-label">Composição do Endividamento (% curto prazo)</div>
+            <div style="margin-top:12px;">
+              <div class="prow"><div class="plbl">2021</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--red),rgba(255,77,109,.4))" data-w="60.81"></div></div><div class="pval" style="color:var(--red)">60,81%</div></div>
+              <div class="prow"><div class="plbl">2022</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--amber),rgba(254,172,14,.4))" data-w="55.32"></div></div><div class="pval" style="color:var(--amber)">55,32%</div></div>
+              <div class="prow"><div class="plbl">2023</div><div class="pbar"><div class="pfill" data-w="35.34"></div></div><div class="pval">35,34%</div></div>
+              <div class="prow"><div class="plbl">2024</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--green),rgba(0,229,160,.4))" data-w="32.28"></div></div><div class="pval" style="color:var(--green)">32,28%</div></div>
+              <div class="prow"><div class="plbl">2025</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--amber),rgba(254,172,14,.4))" data-w="49.35"></div></div><div class="pval" style="color:var(--amber)">49,35%</div></div>
+            </div>
+          </div>
+          <div class="panel grow">
+            <div class="panel-label">Endividamento Geral por Ano</div>
+            <div style="margin-top:12px;">
+              <div class="prow"><div class="plbl">2021</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--amber),rgba(254,172,14,.4))" data-w="54.89"></div></div><div class="pval" style="color:var(--amber)">54,89%</div></div>
+              <div class="prow"><div class="plbl">2022</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--red),rgba(255,77,109,.4))" data-w="56.81"></div></div><div class="pval" style="color:var(--red)">56,81%</div></div>
+              <div class="prow"><div class="plbl">2023</div><div class="pbar"><div class="pfill" data-w="43.22"></div></div><div class="pval">43,22%</div></div>
+              <div class="prow"><div class="plbl">2024</div><div class="pbar"><div class="pfill" data-w="41.55"></div></div><div class="pval">41,55%</div></div>
+              <div class="prow"><div class="plbl">2025</div><div class="pbar"><div class="pfill" data-w="42.41"></div></div><div class="pval">42,41%</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-panel" style="flex:2;">
+          <div class="ct">Imobilização do Patrimônio Líquido</div>
+          <div class="cs">Invest. + Imob. + Intangível ÷ PL · Natureza tech com goodwill</div>
+          <canvas id="c-ipl"></canvas>
+          <div class="insight" style="margin-top:10px;">
+            <div class="insight-lbl">▸ Por que tão elevado?</div>
+            <p style="font-size:10px;">TOTVS cresce via aquisições → expressivo registro de goodwill e softwares no Intangível. Em 2024 atingiu 99,90% — virtualmente todo o PL imobilizado. Mesmo assim, LC confortável confirma que o capital de giro é bem financiado por terceiros.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 6: LUCRATIVIDADE ═══════════════ -->
+<div class="slide" data-label="Lucratividade">
+  <div class="slide-inner">
+    <div class="sh">
+      <div class="sh-num">03</div>
+      <div>
+        <div class="sh-tag">Índices de Lucratividade</div>
+        <div class="sh-title">Margens & Eficiência</div>
+        <div class="sh-desc">MB ≈ 70% · MO: +3,5pp em 5 anos · ML: 11,48% → 15,95%</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="kpi-strip" style="flex-shrink:0;">
+        <div class="kpi"><div class="kpi-label">Margem Bruta 2025</div><div class="kpi-val" style="color:var(--blue)">70,26%</div><div class="kpi-sub">LB R$4,06B · RL R$5,77B</div><div class="kpi-chg up">▲ +1,95pp vs 2021</div></div>
+        <div class="kpi"><div class="kpi-label">Margem Operacional 2025</div><div class="kpi-val" style="color:var(--green)">19,25%</div><div class="kpi-sub">LAJIR R$1,11B · RL R$5,77B</div><div class="kpi-chg up">▲ +3,51pp vs 2021</div></div>
+        <div class="kpi"><div class="kpi-label">Margem Líquida 2025</div><div class="kpi-val" style="color:var(--amber)">15,95%</div><div class="kpi-sub">LL R$921M · RL R$5,77B</div><div class="kpi-chg up">▲ +39% vs 2021</div></div>
+        <div class="kpi"><div class="kpi-label">Receita Líquida 2025</div><div class="kpi-val" style="color:var(--blue)">R$5,77B</div><div class="kpi-sub">Crescimento CAGR ~15%</div><div class="kpi-chg up">▲ de R$3,26B (2021)</div></div>
+      </div>
+      <div class="row">
+        <div class="chart-panel" style="flex:2;">
+          <div class="ct">Evolução das Três Margens</div>
+          <div class="cs">Bruta · Operacional · Líquida em %</div>
+          <canvas id="c-margens"></canvas>
+        </div>
+        <div class="col" style="flex:1;">
+          <div class="panel grow">
+            <div class="panel-label">Margem Bruta — por que ~70%?</div>
+            <p style="font-size:11px;color:var(--gray);line-height:1.55;margin-top:8px;">Empresa de software tem custos diretos estruturalmente baixos. O valor está no IP (propriedade intelectual) — licenciamento, SaaS e serviços têm custo marginal próximo de zero. Ganhos de escala elevam a margem gradualmente.</p>
+            <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="badge b-up">2021: 68,31%</span>
+              <span class="badge b-up">2025: 70,26%</span>
+            </div>
+          </div>
+          <div class="panel grow">
+            <div class="panel-label">Margem Operacional — expansão real</div>
+            <p style="font-size:11px;color:var(--gray);line-height:1.55;margin-top:8px;">Crescimento não decorreu só de fatores não recorrentes. Receita cresceu mais rápido que despesas operacionais, refletindo alavancagem operacional e eficiência de escala no modelo SaaS.</p>
+            <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="badge b-n">2023: 15,51%</span>
+              <span class="badge b-up">2025: 19,25%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 7: LUCRATIVIDADE DETALHE ═══════════════ -->
+<div class="slide" data-label="Lucratividade II">
+  <div class="slide-inner">
+    <div class="sh">
+      <div class="sh-num">03</div>
+      <div>
+        <div class="sh-tag">Lucratividade · Detalhe</div>
+        <div class="sh-title">Receita & Lucro Líquido</div>
+        <div class="sh-desc">Crescimento acelerado de receita com expansão consistente de margem líquida</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="row">
+        <div class="chart-panel" style="flex:3;">
+          <div class="ct">Receita Líquida & Lucro Líquido · R$ bilhões</div>
+          <div class="cs">Eixo duplo: barras = RL, linha = LL</div>
+          <canvas id="c-rl"></canvas>
+        </div>
+        <div class="col" style="flex:1.2;">
+          <div class="panel grow">
+            <div class="panel-label">Lucro Líquido — evolução</div>
+            <div style="margin-top:10px;">
+              <div class="prow"><div class="plbl">2021</div><div class="pbar"><div class="pfill" data-w="40.6"></div></div><div class="pval">R$374M</div></div>
+              <div class="prow"><div class="plbl">2022</div><div class="pbar"><div class="pfill" data-w="56.8"></div></div><div class="pval">R$523M</div></div>
+              <div class="prow"><div class="plbl">2023</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--green),rgba(0,229,160,.4))" data-w="82.9"></div></div><div class="pval" style="color:var(--green)">R$764M</div></div>
+              <div class="prow"><div class="plbl">2024</div><div class="pbar"><div class="pfill" data-w="79.8"></div></div><div class="pval">R$735M</div></div>
+              <div class="prow"><div class="plbl">2025</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--green),rgba(0,229,160,.4))" data-w="100"></div></div><div class="pval" style="color:var(--green)">R$921M</div></div>
+            </div>
+          </div>
+          <div class="insight">
+            <div class="insight-lbl">▸ 2023 — destaque especial</div>
+            <p style="font-size:10px;">Margem Líquida atingiu 17,00% em 2023 — fortemente influenciada pelo resultado positivo da Dimensão Techfin descontinuada (R$227,7M de lucro adicional). Em 2024, cedeu para 14,08% por maior carga tributária corrente. Em 2025 recuperou-se para 15,95%.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 8: RENTABILIDADE ═══════════════ -->
+<div class="slide" data-label="Rentabilidade">
+  <div class="slide-inner">
+    <div class="sh">
+      <div class="sh-num">04</div>
+      <div>
+        <div class="sh-tag">Índices de Rentabilidade</div>
+        <div class="sh-title">Retorno sobre Investimento</div>
+        <div class="sh-desc">ROA: 3,76% → 9,74% (+159%) · ROE: 8,34% → 16,91% (+103%) · Efeito alavancagem positivo</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="kpi-strip" style="flex-shrink:0;">
+        <div class="kpi" style="border-color:rgba(0,229,160,.3)"><div class="kpi-label">ROE 2025</div><div class="kpi-val" style="color:var(--green);font-size:clamp(28px,3.5vw,40px)">16,91%</div><div class="kpi-sub">LL R$921M · PL R$5,44B</div><div class="kpi-chg up">▲ de 8,34% em 2021</div></div>
+        <div class="kpi" style="border-color:rgba(0,174,239,.3)"><div class="kpi-label">ROA 2025</div><div class="kpi-val" style="color:var(--blue);font-size:clamp(28px,3.5vw,40px)">9,74%</div><div class="kpi-sub">LL R$921M · AT R$9,45B</div><div class="kpi-chg up">▲ de 3,76% em 2021</div></div>
+        <div class="kpi"><div class="kpi-label">Spread ROE – ROA</div><div class="kpi-val" style="color:var(--amber);font-size:clamp(28px,3.5vw,40px)">+7,17pp</div><div class="kpi-sub">Efeito alavancagem positivo</div><div class="kpi-chg up">▲ Capital de terceiros agrega valor</div></div>
+        <div class="kpi"><div class="kpi-label">Lucro Líquido 2025</div><div class="kpi-val" style="color:var(--green);font-size:clamp(28px,3.5vw,40px)">R$921M</div><div class="kpi-sub">Crescimento de 146% vs 2021</div><div class="kpi-chg up">▲ CAGR ~25% no LL</div></div>
+      </div>
+      <div class="row">
+        <div class="chart-panel" style="flex:2;">
+          <div class="ct">ROA & ROE — Trajetória Ascendente</div>
+          <div class="cs">Retorno sobre Ativo e Patrimônio Líquido em %</div>
+          <canvas id="c-roe"></canvas>
+        </div>
+        <div class="col" style="flex:1;">
+          <div class="panel grow">
+            <div class="panel-label">ROE por ano</div>
+            <div style="margin-top:10px;">
+              <div class="prow"><div class="plbl">2021</div><div class="pbar"><div class="pfill" data-w="49.4"></div></div><div class="pval">8,34%</div></div>
+              <div class="prow"><div class="plbl">2022</div><div class="pbar"><div class="pfill" data-w="67.5"></div></div><div class="pval">11,41%</div></div>
+              <div class="prow"><div class="plbl">2023</div><div class="pbar"><div class="pfill" data-w="90.2"></div></div><div class="pval">15,25%</div></div>
+              <div class="prow"><div class="plbl">2024</div><div class="pbar"><div class="pfill" data-w="87.2"></div></div><div class="pval">14,75%</div></div>
+              <div class="prow"><div class="plbl" style="color:var(--green)">2025</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--green),rgba(0,229,160,.4))" data-w="100"></div></div><div class="pval" style="color:var(--green)">16,91%</div></div>
+            </div>
+          </div>
+          <div class="insight">
+            <div class="insight-lbl">▸ Efeito alavancagem</div>
+            <p style="font-size:10px;">ROE supera o ROA em todos os anos — sinal de que o capital de terceiros é captado a custo menor que o retorno gerado pelos ativos. Em 2025, o spread de 7,17pp representa valor adicional capturado pela estrutura de capital.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 9: ATIVIDADE ═══════════════ -->
+<div class="slide" data-label="Atividade">
+  <div class="slide-inner">
+    <div class="sh">
+      <div class="sh-num">05</div>
+      <div>
+        <div class="sh-tag">Índices de Atividade</div>
+        <div class="sh-title">Gestão do Capital de Giro</div>
+        <div class="sh-desc">PMR ≈ 40 dias · PMP ≈ 46 dias · Ciclo financeiro praticamente neutro · PME não aplicável</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="kpi-strip" style="flex-shrink:0;">
+        <div class="kpi"><div class="kpi-label">PMR 2025</div><div class="kpi-val" style="color:var(--blue)">40 dias</div><div class="kpi-sub">CR R$639M · RL R$5,77B</div><div class="kpi-chg up">▲ SaaS: recorrência mensal</div></div>
+        <div class="kpi"><div class="kpi-label">PMP 2025</div><div class="kpi-val" style="color:var(--green)">46 dias</div><div class="kpi-sub">Forn. R$221M · CMV R$1,72B</div><div class="kpi-chg up">▲ Leve alongamento (39d→46d)</div></div>
+        <div class="kpi"><div class="kpi-label">Ciclo Financeiro</div><div class="kpi-val" style="color:var(--green);font-size:22px">≈ Neutro</div><div class="kpi-sub">PMR ≈ PMP</div><div class="kpi-chg up">▲ Equilíbrio no capital de giro</div></div>
+        <div class="kpi"><div class="kpi-label">PME</div><div class="kpi-val" style="color:var(--gray);font-size:22px">N/A</div><div class="kpi-sub">Software/SaaS · sem estoque físico</div><div class="kpi-chg up">Característica estrutural do setor</div></div>
+      </div>
+      <div class="row">
+        <div class="chart-panel" style="flex:2;">
+          <div class="ct">PMR vs PMP · dias</div>
+          <div class="cs">*2021 distorcido por recebíveis Techfin (R$1,98B)</div>
+          <canvas id="c-pmr"></canvas>
+        </div>
+        <div class="col" style="flex:1;">
+          <div class="panel grow">
+            <div class="panel-label">PMR normalizado (ex-Techfin)</div>
+            <div style="margin-top:10px;">
+              <div class="prow"><div class="plbl" style="color:var(--amber)">2021*</div><div class="pbar"><div class="pfill" style="background:linear-gradient(to right,var(--red),rgba(255,77,109,.4))" data-w="100"></div></div><div class="pval" style="color:var(--red)">219d</div></div>
+              <div class="prow"><div class="plbl">2022</div><div class="pbar"><div class="pfill" data-w="20.5"></div></div><div class="pval">45d</div></div>
+              <div class="prow"><div class="plbl">2023</div><div class="pbar"><div class="pfill" data-w="19.6"></div></div><div class="pval">43d</div></div>
+              <div class="prow"><div class="plbl">2024</div><div class="pbar"><div class="pfill" data-w="17.8"></div></div><div class="pval">39d</div></div>
+              <div class="prow"><div class="plbl">2025</div><div class="pbar"><div class="pfill" data-w="18.3"></div></div><div class="pval">40d</div></div>
+            </div>
+          </div>
+          <div class="insight">
+            <div class="insight-lbl">▸ Interpretação do PMR 2021</div>
+            <p style="font-size:10px;">Os R$1,98B de "Contas a Receber" em 2021 incluíam operações de crédito da Dimensão Techfin (antecipação de recebíveis), gerando PMR irreal de 219 dias. A partir de 2022, foram segregados. O PMR normalizado de ~40 dias é compatível com o modelo de assinaturas mensais SaaS.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 10: CONCLUSÃO ═══════════════ -->
+<div class="slide" data-label="Conclusão">
+  <div class="slide-inner">
+    <div class="sh">
+      <div class="sh-num">06</div>
+      <div>
+        <div class="sh-tag">Diagnóstico Final</div>
+        <div class="sh-title">Posição Econômico-Financeira</div>
+        <div class="sh-desc">TOTVS S.A. — Síntese 2021–2025</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="row">
+        <div class="conc" style="flex:1.4;">
+          <div style="font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);margin-bottom:6px;">▸ Diagnóstico por Dimensão</div>
+          <div class="crow"><div class="cicon">💧</div><div><div class="cname">Liquidez</div><div class="csub">LC sempre &gt;1,65 · LG sempre ≥1,00 · Sem estoques · Ciclo curto</div></div><div class="cval" style="color:var(--green)">1,96</div><span class="badge b-up">Sólida</span></div>
+          <div class="crow"><div class="cicon">🏛️</div><div><div class="cname">Endividamento</div><div class="csub">EG: 56,81%→42,41% · PCT: 1,32→0,74 · Perfil mais longo</div></div><div class="cval" style="color:var(--blue)">42,4%</div><span class="badge b-up">Melhorou</span></div>
+          <div class="crow"><div class="cicon">📈</div><div><div class="cname">Lucratividade</div><div class="csub">MB≈70% · MO +3,5pp · ML 11,48%→15,95%</div></div><div class="cval" style="color:var(--green)">70,3%</div><span class="badge b-up">Excelente</span></div>
+          <div class="crow"><div class="cicon">💰</div><div><div class="cname">Rentabilidade</div><div class="csub">ROA +159% · ROE +103% · Efeito alavancagem positivo</div></div><div class="cval" style="color:var(--green)">16,9%</div><span class="badge b-up">+103%</span></div>
+          <div class="crow"><div class="cicon">⚙️</div><div><div class="cname">Atividade</div><div class="csub">PMR≈40d · PMP≈46d · Ciclo neutro · PME N/A</div></div><div class="cval" style="color:var(--blue);font-size:16px">Neutro</div><span class="badge b-n">Equilíbrio</span></div>
+          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;">
+            <p style="font-size:12px;font-weight:300;color:var(--light);line-height:1.65;">
+              A TOTVS S.A. encontra-se em posição econômico-financeira <strong style="color:var(--blue)">sólida</strong> e em trajetória de <strong style="color:var(--green)">melhora consistente</strong> em praticamente todos os indicadores. O modelo SaaS proporciona margens brutas próximas a 70%, previsibilidade de receita e ciclo financeiro neutro — fundamentos que sustentam a criação de valor para os acionistas.
+            </p>
+          </div>
+        </div>
+        <div class="col" style="flex:1;">
+          <div class="chart-panel grow">
+            <div class="ct">Radar de Desempenho</div>
+            <div class="cs">2021 vs. 2025 — Pontuação relativa</div>
+            <canvas id="c-radar"></canvas>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">
+            <span class="badge b-up" style="font-size:10px;padding:5px 10px;">ROE 16,91%</span>
+            <span class="badge b-up" style="font-size:10px;padding:5px 10px;">Receita R$5,77B</span>
+            <span class="badge b-up" style="font-size:10px;padding:5px 10px;">MO 19,25%</span>
+            <span class="badge b-n" style="font-size:10px;padding:5px 10px;">EG 42,41% ↓</span>
+          </div>
+          <div style="flex-shrink:0;font-family:var(--fm);font-size:9px;color:var(--gray);text-align:center;border-top:1px solid var(--border);padding-top:8px;">
+            Fonte: Demonstrações Financeiras Consolidadas TOTVS S.A. (R$ mil)<br>
+            Gabriela Castro · João Pedro Junho · Letícia Medeiros · Lucas Galupo
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /slides -->
+
+<!-- PAGINATION -->
+<div id="pager"></div>
+<div id="counter"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── CURSOR ──────────────────────────────────────────
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=window.innerWidth/2,my=window.innerHeight/2,rx=mx,ry=my;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function tick(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;cur2.style.left=rx+'px';cur2.style.top=ry+'px';requestAnimationFrame(tick);})();
+
+// ── SLIDES ENGINE ───────────────────────────────────
+const slideEls = [...document.querySelectorAll('.slide')];
+const labels   = slideEls.map(s=>s.dataset.label);
+let cur_s = 0;
+const chartsInited = new Set();
+
+function goTo(idx){
+  if(idx<0||idx>=slideEls.length) return;
+  slideEls[cur_s].classList.remove('active');
+  cur_s = idx;
+  slideEls[cur_s].classList.add('active');
+  updateUI();
+  if(!chartsInited.has(cur_s)){ initCharts(cur_s); chartsInited.add(cur_s); }
+  // trigger progress bars
+  setTimeout(()=>{
+    slideEls[cur_s].querySelectorAll('.pfill').forEach(b=>{ b.style.width=b.dataset.w+'%'; });
+  },200);
+}
+
+function updateUI(){
+  // tabs
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>t.classList.toggle('active',i===cur_s));
+  // pager
+  document.querySelectorAll('.pdot').forEach((d,i)=>d.classList.toggle('active',i===cur_s));
+  // counter
+  document.getElementById('counter').textContent=(cur_s+1)+' / '+slideEls.length;
+}
+
+// build nav tabs
+const navTabs = document.getElementById('navTabs');
+labels.forEach((l,i)=>{
+  const b=document.createElement('button');
+  b.className='nav-tab'+(i===0?' active':'');
+  b.textContent=l;
+  b.addEventListener('click',()=>goTo(i));
+  navTabs.appendChild(b);
+});
+
+// build pager
+const pager=document.getElementById('pager');
+slideEls.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='pdot'+(i===0?' active':'');
+  d.addEventListener('click',()=>goTo(i));
+  pager.appendChild(d);
+});
+document.getElementById('counter').textContent='1 / '+slideEls.length;
+
+document.getElementById('btnPrev').addEventListener('click',()=>goTo(cur_s-1));
+document.getElementById('btnNext').addEventListener('click',()=>goTo(cur_s+1));
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') goTo(cur_s+1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') goTo(cur_s-1);
+});
+
+// swipe
+let tx=0;
+document.addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; });
+document.addEventListener('touchend',e=>{ const dx=tx-e.changedTouches[0].clientX; if(Math.abs(dx)>50){dx>0?goTo(cur_s+1):goTo(cur_s-1);} });
+
+// ── CHART HELPERS ───────────────────────────────────
+Chart.defaults.color='#7a8fa8';
+Chart.defaults.borderColor='rgba(0,174,239,0.1)';
+Chart.defaults.font.family="'IBM Plex Mono',monospace";
+Chart.defaults.font.size=10;
+const YRS=['2021','2022','2023','2024','2025'];
+const B='rgba(0,174,239,1)',BD='rgba(0,174,239,0.18)',G='rgba(0,229,160,1)',A='rgba(254,172,14,1)',R='rgba(255,77,109,1)';
+const tip={backgroundColor:'rgba(8,12,16,.95)',borderColor:'rgba(0,174,239,.3)',borderWidth:1,titleColor:'#00AEEF',bodyColor:'#c8d6e8',padding:10};
+const baseScales={x:{grid:{color:'rgba(0,174,239,.06)'},ticks:{color:'#7a8fa8'}},y:{grid:{color:'rgba(0,174,239,.06)'},ticks:{color:'#7a8fa8'}}};
+const lineOpts={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#7a8fa8',boxWidth:8,font:{size:10}}},tooltip:tip},scales:baseScales};
+const barOpts={...lineOpts,scales:{...lineOpts.scales}};
+
+function grad(ctx,c1,c2){const g=ctx.createLinearGradient(0,0,0,ctx.canvas.offsetHeight||200);g.addColorStop(0,c1);g.addColorStop(1,c2);return g;}
+
+function initCharts(idx){
+  const el=slideEls[idx];
+  const canvas=id=>{ const c=el.querySelector('#'+id); return c?c.getContext('2d'):null; };
+
+  if(idx===2){
+    // LC & LI
+    const c=canvas('c-lc'); if(c){
+      const g1=c.createLinearGradient(0,0,0,200);g1.addColorStop(0,'rgba(0,174,239,.3)');g1.addColorStop(1,'rgba(0,174,239,0)');
+      new Chart(c,{type:'line',data:{labels:YRS,datasets:[
+        {label:'Liq. Corrente/Seca',data:[1.65,1.87,2.90,2.42,1.96],borderColor:B,backgroundColor:g1,borderWidth:2,pointRadius:5,tension:.4,fill:true},
+        {label:'Liq. Imediata',data:[0.86,0.82,2.32,1.70,0.90],borderColor:A,backgroundColor:'rgba(254,172,14,.05)',borderWidth:2,pointRadius:5,tension:.4,fill:false},
+        {label:'Ref: 1,00',data:[1,1,1,1,1],borderColor:'rgba(255,255,255,.15)',borderDash:[5,4],borderWidth:1,pointRadius:0,fill:false},
+      ]},options:{...lineOpts,scales:{...lineOpts.scales,y:{...lineOpts.scales.y,suggestedMin:0,suggestedMax:3.2}}}});
+    }
+    // LG
+    const c2=canvas('c-lg'); if(c2){
+      const g2=c2.createLinearGradient(0,0,0,200);g2.addColorStop(0,'rgba(0,229,160,.3)');g2.addColorStop(1,'rgba(0,229,160,0)');
+      new Chart(c2,{type:'line',data:{labels:YRS,datasets:[
+        {label:'Liquidez Geral',data:[1.09,1.11,1.16,1.00,1.17],borderColor:G,backgroundColor:g2,borderWidth:2.5,pointRadius:5,tension:.4,fill:true},
+        {label:'Ref: 1,00',data:[1,1,1,1,1],borderColor:'rgba(255,255,255,.15)',borderDash:[5,4],borderWidth:1,pointRadius:0,fill:false},
+      ]},options:{...lineOpts,scales:{...lineOpts.scales,y:{...lineOpts.scales.y,suggestedMin:.8,suggestedMax:1.5}}}});
+    }
+  }
+
+  if(idx===3){
+    // AC vs PC
+    const c=canvas('c-acpc'); if(c){
+      const gac=c.createLinearGradient(0,0,0,200);gac.addColorStop(0,'rgba(0,174,239,.4)');gac.addColorStop(1,'rgba(0,174,239,.05)');
+      const gpc=c.createLinearGradient(0,0,0,200);gpc.addColorStop(0,'rgba(255,77,109,.4)');gpc.addColorStop(1,'rgba(255,77,109,.05)');
+      new Chart(c,{type:'bar',data:{labels:YRS,datasets:[
+        {label:'Ativo Circulante (R$B)',data:[5.49,6.23,3.91,2.76,3.88],backgroundColor:gac,borderColor:B,borderWidth:1,borderRadius:4},
+        {label:'Passivo Circulante (R$B)',data:[3.32,3.34,1.35,1.14,1.98],backgroundColor:gpc,borderColor:R,borderWidth:1,borderRadius:4},
+      ]},options:barOpts});
+    }
+  }
+
+  if(idx===4){
+    // EG & composição
+    const c=canvas('c-eg'); if(c){
+      new Chart(c,{type:'bar',data:{labels:YRS,datasets:[
+        {label:'Endividamento Geral %',data:[54.89,56.81,43.22,41.55,42.41],backgroundColor:'rgba(0,174,239,.25)',borderColor:B,borderWidth:1.5,borderRadius:4,yAxisID:'y'},
+        {label:'Composição (curto prazo) %',type:'line',data:[60.81,55.32,35.34,32.28,49.35],borderColor:A,backgroundColor:'rgba(254,172,14,.05)',borderWidth:2,pointRadius:5,tension:.4,fill:false,yAxisID:'y'},
+      ]},options:{...barOpts,scales:{x:baseScales.x,y:{...baseScales.y,suggestedMin:20,suggestedMax:70,ticks:{callback:v=>v+'%'}}}}});
+    }
+    // PCT
+    const c2=canvas('c-pct'); if(c2){
+      const gp=c2.createLinearGradient(0,0,0,200);gp.addColorStop(0,'rgba(0,229,160,.3)');gp.addColorStop(1,'rgba(0,229,160,0)');
+      new Chart(c2,{type:'line',data:{labels:YRS,datasets:[
+        {label:'CT / PL',data:[1.22,1.32,0.76,0.71,0.74],borderColor:G,backgroundColor:gp,borderWidth:2.5,pointRadius:6,tension:.4,fill:true,
+          pointBackgroundColor:['rgba(255,77,109,1)','rgba(255,77,109,1)',G,G,G]},
+        {label:'Ref: 1,00',data:[1,1,1,1,1],borderColor:'rgba(255,255,255,.2)',borderDash:[5,4],borderWidth:1,pointRadius:0,fill:false},
+      ]},options:{...lineOpts,scales:{...lineOpts.scales,y:{...lineOpts.scales.y,suggestedMin:.4,suggestedMax:1.5}}}});
+    }
+  }
+
+  if(idx===5){
+    // Imobilização PL
+    const c=canvas('c-ipl'); if(c){
+      const gi=c.createLinearGradient(0,0,0,200);gi.addColorStop(0,'rgba(254,172,14,.45)');gi.addColorStop(1,'rgba(254,172,14,.05)');
+      new Chart(c,{type:'bar',data:{labels:YRS,datasets:[
+        {label:'Imobilização do PL %',data:[89.04,85.56,87.94,99.90,87.23],backgroundColor:gi,borderColor:A,borderWidth:1.5,borderRadius:6},
+        {label:'Ref: 100%',type:'line',data:[100,100,100,100,100],borderColor:'rgba(255,77,109,.4)',borderDash:[5,4],borderWidth:1.5,pointRadius:0,fill:false},
+      ]},options:{...barOpts,scales:{x:baseScales.x,y:{...baseScales.y,suggestedMin:70,suggestedMax:105,ticks:{callback:v=>v+'%'}}}}});
+    }
+  }
+
+  if(idx===6){
+    // Margens
+    const c=canvas('c-margens'); if(c){
+      const gm1=c.createLinearGradient(0,0,0,220);gm1.addColorStop(0,'rgba(0,174,239,.2)');gm1.addColorStop(1,'rgba(0,174,239,0)');
+      const gm2=c.createLinearGradient(0,0,0,220);gm2.addColorStop(0,'rgba(0,229,160,.2)');gm2.addColorStop(1,'rgba(0,229,160,0)');
+      const gm3=c.createLinearGradient(0,0,0,220);gm3.addColorStop(0,'rgba(254,172,14,.2)');gm3.addColorStop(1,'rgba(254,172,14,0)');
+      new Chart(c,{type:'line',data:{labels:YRS,datasets:[
+        {label:'Margem Bruta %',data:[68.31,69.81,69.73,69.48,70.26],borderColor:B,backgroundColor:gm1,borderWidth:2.5,pointRadius:5,tension:.4,fill:true},
+        {label:'Margem Operacional %',data:[15.74,16.91,15.51,16.82,19.25],borderColor:G,backgroundColor:gm2,borderWidth:2.5,pointRadius:5,tension:.4,fill:true},
+        {label:'Margem Líquida %',data:[11.48,13.80,17.00,14.08,15.95],borderColor:A,backgroundColor:gm3,borderWidth:2.5,pointRadius:5,tension:.4,fill:true},
+      ]},options:{...lineOpts,scales:{x:baseScales.x,y:{...baseScales.y,suggestedMin:0,suggestedMax:78,ticks:{callback:v=>v+'%'}}}}});
+    }
+  }
+
+  if(idx===7){
+    // RL & LL
+    const c=canvas('c-rl'); if(c){
+      const gr=c.createLinearGradient(0,0,0,220);gr.addColorStop(0,'rgba(0,174,239,.35)');gr.addColorStop(1,'rgba(0,174,239,.04)');
+      new Chart(c,{type:'bar',data:{labels:YRS,datasets:[
+        {label:'Receita Líquida (R$B)',data:[3.26,3.79,4.50,5.22,5.77],backgroundColor:gr,borderColor:B,borderWidth:1,borderRadius:5,yAxisID:'y'},
+        {label:'Lucro Líquido (R$B)',type:'line',data:[0.374,0.523,0.764,0.735,0.921],borderColor:G,backgroundColor:'rgba(0,229,160,.08)',borderWidth:2.5,pointRadius:6,tension:.4,fill:false,yAxisID:'y2'},
+      ]},options:{...barOpts,scales:{
+        x:baseScales.x,
+        y:{...baseScales.y,position:'left',title:{display:true,text:'RL (R$B)',color:'#7a8fa8'}},
+        y2:{...baseScales.y,position:'right',title:{display:true,text:'LL (R$B)',color:'#00e5a0'},grid:{drawOnChartArea:false}},
+      }}});
+    }
+  }
+
+  if(idx===8){
+    // ROE & ROA
+    const c=canvas('c-roe'); if(c){
+      const gr1=c.createLinearGradient(0,0,0,250);gr1.addColorStop(0,'rgba(0,229,160,.3)');gr1.addColorStop(1,'rgba(0,229,160,0)');
+      const gr2=c.createLinearGradient(0,0,0,250);gr2.addColorStop(0,'rgba(0,174,239,.25)');gr2.addColorStop(1,'rgba(0,174,239,0)');
+      new Chart(c,{type:'line',data:{labels:YRS,datasets:[
+        {label:'ROE %',data:[8.34,11.41,15.25,14.75,16.91],borderColor:G,backgroundColor:gr1,borderWidth:3,pointRadius:6,tension:.4,fill:true,pointBackgroundColor:G},
+        {label:'ROA %',data:[3.76,4.93,8.66,8.62,9.74],borderColor:B,backgroundColor:gr2,borderWidth:2,pointRadius:5,tension:.4,fill:true},
+      ]},options:{...lineOpts,scales:{x:baseScales.x,y:{...baseScales.y,suggestedMin:0,suggestedMax:20,ticks:{callback:v=>v+'%'}}}}});
+    }
+  }
+
+  if(idx===9){
+    // PMR vs PMP
+    const c=canvas('c-pmr'); if(c){
+      new Chart(c,{type:'bar',data:{labels:YRS,datasets:[
+        {label:'PMR (dias)',data:[219,45,43,39,40],backgroundColor:['rgba(255,77,109,.4)','rgba(0,174,239,.3)','rgba(0,174,239,.3)','rgba(0,174,239,.3)','rgba(0,174,239,.3)'],borderColor:[R,B,B,B,B],borderWidth:1.5,borderRadius:4},
+        {label:'PMP (dias)',data:[39,40,41,48,46],backgroundColor:'rgba(0,229,160,.2)',borderColor:G,borderWidth:1.5,borderRadius:4},
+      ]},options:{...barOpts,scales:{x:baseScales.x,y:{...baseScales.y,title:{display:true,text:'dias',color:'#7a8fa8'}}}}});
+    }
+  }
+
+  if(idx===10){
+    // Radar
+    const c=canvas('c-radar'); if(c){
+      new Chart(c,{type:'radar',data:{
+        labels:['Liquidez\nCorrente','Endividamento\n(inverso)','Margem\nBruta','Margem\nOperacional','ROE','Ciclo\nFinanceiro'],
+        datasets:[
+          {label:'2021',data:[55,43,68,40,42,72],borderColor:'rgba(0,174,239,.4)',backgroundColor:'rgba(0,174,239,.05)',borderWidth:1.5,pointRadius:3},
+          {label:'2025',data:[72,58,70,68,85,78],borderColor:G,backgroundColor:'rgba(0,229,160,.15)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:G},
+        ]
+      },options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{labels:{color:'#7a8fa8',boxWidth:8,font:{size:10}}},tooltip:tip},
+        scales:{r:{backgroundColor:'rgba(0,174,239,.02)',grid:{color:'rgba(0,174,239,.1)'},angleLines:{color:'rgba(0,174,239,.15)'},pointLabels:{color:'#7a8fa8',font:{size:9}},ticks:{color:'rgba(0,0,0,0)',backdropColor:'transparent',stepSize:20},suggestedMin:0,suggestedMax:100}},
+      }});
+    }
+  }
+}
+
+// init first slide
+initCharts(0);
+chartsInited.add(0);
+// progress bars on first slide (none on hero, but safe)
+setTimeout(()=>{
+  slideEls[0].querySelectorAll('.pfill').forEach(b=>{ b.style.width=b.dataset.w+'%'; });
+},300);
+
+// Trigger bars for slide 1 (quadro resumo) immediately when it first shows
+</script>
+</body>
+</html>
